@@ -29,7 +29,7 @@ public class ApiClient {
                         return chain.proceed(request);
                     })
                     .connectTimeout(15, TimeUnit.SECONDS)
-                    .readTimeout(20, TimeUnit.SECONDS)
+                    .readTimeout(30, TimeUnit.SECONDS) // the old search can be slow
                     .build();
 
             Retrofit retrofit = new Retrofit.Builder()

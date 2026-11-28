@@ -98,6 +98,7 @@ public class FoodSearchActivity extends AppCompatActivity {
                     adapter.notifyDataSetChanged();
                     tvStatus.setVisibility(View.VISIBLE);
                     tvStatus.setText(message);
+                    Toast.makeText(FoodSearchActivity.this, message, Toast.LENGTH_LONG).show();
                 });
             }
         });

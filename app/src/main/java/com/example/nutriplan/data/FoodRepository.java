@@ -1,6 +1,7 @@
 package com.example.nutriplan.data;
 
 import android.content.Context;
+import android.util.Log;
 
 import com.example.nutriplan.data.local.FoodDao;
 import com.example.nutriplan.data.local.NutriPlanDatabase;
@@ -58,6 +59,10 @@ public class FoodRepository {
 
     private static final int SEARCH_PAGE_SIZE = 25;
 
+    // Logcat tags: filter on "FoodSearch" or "FoodRepository" in Android Studio
+    private static final String TAG = "FoodRepository";
+    private static final String TAG_SEARCH = "FoodSearch";
+
     // 2 background threads are enough for this app
     private static final ExecutorService executor = Executors.newFixedThreadPool(2);
 
@@ -113,9 +118,11 @@ public class FoodRepository {
 
             } catch (IOException e) {
                 // Timeout, no DNS, connection lost...
+                Log.e(TAG, "product " + barcode + " failed", e);
                 callback.onError("Network problem: " + e.getMessage());
             } catch (RuntimeException e) {
                 // Unexpected JSON, etc.
+                Log.e(TAG, "product " + barcode + " could not be read", e);
                 callback.onError("Could not read the product: " + e.getMessage());
             }
         });
@@ -126,45 +133,91 @@ public class FoodRepository {
     // ---------------------------------------------------------------------
 
     /**
-     * Online: searches Open Food Facts and caches the results.
-     * Offline (or if the API fails): searches only in the products already cached.
+     * Search by name:
+     *   1. Online: try the new Open Food Facts search API, then the old one as a backup.
+     *      The results are saved in Room.
+     *   2. If both fail (or we are offline): search in the products saved in Room.
+     *   3. If Room has nothing either: onError() with the real reason, so the
+     *      screen can show it (not just "No product found").
+     *
+     * Look in Logcat with the tag "FoodSearch" to see what happens.
      */
     public void searchByName(String text, SearchCallback callback) {
         executor.execute(() -> {
-            if (NetworkUtils.isOnline(appContext)) {
-                try {
-                    Response<SearchResponse> response = api.searchProducts(
-                            text, SEARCH_PAGE_SIZE, OpenFoodFactsApi.FIELDS).execute();
-                    SearchResponse body = response.body();
+            String problem = null; // reason of the failure, shown to the user if nothing works
 
-                    if (response.isSuccessful() && body != null && body.products != null) {
-                        List<FoodProduct> results = new ArrayList<>();
-                        for (OffProduct off : body.products) {
-                            // Skip products without barcode or name, they are useless in a list
-                            if (off.code == null || off.code.isEmpty()
-                                    || off.productName == null || off.productName.trim().isEmpty()) {
-                                continue;
-                            }
-                            results.add(toFoodProduct(off, off.code));
-                        }
+            if (NetworkUtils.isOnline(appContext)) {
+                // 1a. New search API
+                try {
+                    Response<SearchResponse> response = api.searchProductsNew(
+                            text, SEARCH_PAGE_SIZE, OpenFoodFactsApi.FIELDS).execute();
+                    List<FoodProduct> results = readSearchResponse("new search", response);
+                    if (results != null) {
                         foodDao.insertAll(results);
                         callback.onResults(results, false);
                         return;
                     }
-                    // else: fall through to the offline search below
+                    problem = "Search server error (code " + response.code() + ")";
                 } catch (IOException | RuntimeException e) {
-                    // fall through to the offline search below
+                    Log.e(TAG_SEARCH, "new search failed", e);
+                    problem = "Network problem: " + e.getMessage();
                 }
+
+                // 1b. Old search API (backup)
+                try {
+                    Response<SearchResponse> response = api.searchProducts(
+                            text, SEARCH_PAGE_SIZE, OpenFoodFactsApi.FIELDS).execute();
+                    List<FoodProduct> results = readSearchResponse("old search", response);
+                    if (results != null) {
+                        foodDao.insertAll(results);
+                        callback.onResults(results, false);
+                        return;
+                    }
+                    problem = "Search server error (code " + response.code() + ")";
+                } catch (IOException | RuntimeException e) {
+                    Log.e(TAG_SEARCH, "old search failed", e);
+                    problem = "Network problem: " + e.getMessage();
+                }
+            } else {
+                Log.d(TAG_SEARCH, "offline, searching only in Room");
+                problem = "No internet connection.";
             }
 
-            // Offline search in Room
+            // 2. Offline search in Room
             List<FoodProduct> local = foodDao.searchByName(text);
-            if (local.isEmpty() && !NetworkUtils.isOnline(appContext)) {
-                callback.onError("No internet connection and nothing saved for \"" + text + "\".");
-            } else {
+            Log.d(TAG_SEARCH, "Room results for \"" + text + "\": " + local.size());
+            if (!local.isEmpty()) {
                 callback.onResults(local, true);
+            } else {
+                // 3. Nothing anywhere: tell the user why
+                callback.onError(problem + " Nothing saved on the phone for \"" + text + "\".");
             }
         });
+    }
+
+    /**
+     * Reads a search answer. Returns the list of products (can be empty if the
+     * search really found nothing), or null if the answer is an error.
+     */
+    private List<FoodProduct> readSearchResponse(String which, Response<SearchResponse> response) {
+        SearchResponse body = response.body();
+        if (!response.isSuccessful() || body == null || body.getProducts() == null) {
+            Log.e(TAG_SEARCH, which + ": HTTP " + response.code() + ", empty or bad answer");
+            return null;
+        }
+
+        List<FoodProduct> results = new ArrayList<>();
+        for (OffProduct off : body.getProducts()) {
+            String name = off.getName();
+            // Skip products without barcode or name, they are useless in a list
+            if (off.code == null || off.code.isEmpty() || name == null || name.trim().isEmpty()) {
+                continue;
+            }
+            results.add(toFoodProduct(off, off.code));
+        }
+        Log.d(TAG_SEARCH, which + ": " + body.getProducts().size() + " products received, "
+                + results.size() + " with a name");
+        return results;
     }
 
     // ---------------------------------------------------------------------
@@ -174,8 +227,8 @@ public class FoodRepository {
     private FoodProduct toFoodProduct(OffProduct off, String barcode) {
         FoodProduct product = new FoodProduct();
         product.setBarcode(barcode);
-        product.setName(off.productName);
-        product.setBrand(off.brands);
+        product.setName(off.getName());
+        product.setBrand(off.getBrands());
         product.setImageUrl(off.imageFrontUrl);
         product.setNutriScore(off.nutriscoreGrade);
         product.setAllergens(readAllergens(off));

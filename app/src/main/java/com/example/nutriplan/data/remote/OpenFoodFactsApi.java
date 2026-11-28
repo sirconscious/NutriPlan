@@ -27,7 +27,20 @@ public interface OpenFoodFactsApi {
     Call<ProductResponse> getProduct(@Path("barcode") String barcode,
                                      @Query("fields") String fields);
 
-    /** Search products by name (example: "yogurt"). */
+    /**
+     * Search products by name with the NEW Open Food Facts search API
+     * (search.openfoodfacts.org). It is fast, so we try it first.
+     * A full URL in @GET is allowed by Retrofit (it ignores BASE_URL here).
+     */
+    @GET("https://search.openfoodfacts.org/search")
+    Call<SearchResponse> searchProductsNew(@Query("q") String query,
+                                           @Query("page_size") int pageSize,
+                                           @Query("fields") String fields);
+
+    /**
+     * Search products by name with the OLD search (/cgi/search.pl).
+     * It is slower and often busy, so we only use it as a backup.
+     */
     @GET("cgi/search.pl?search_simple=1&action=process&json=1")
     Call<SearchResponse> searchProducts(@Query("search_terms") String searchTerms,
                                         @Query("page_size") int pageSize,

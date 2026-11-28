@@ -1,5 +1,7 @@
 package com.example.nutriplan.data.remote.dto;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.annotations.SerializedName;
 
@@ -12,6 +14,10 @@ import com.google.gson.annotations.SerializedName;
  * "nutriments" is kept as a raw JsonObject because Open Food Facts
  * sometimes sends numbers as text (or empty text), and reading it by hand
  * is safer than letting Gson crash.
+ *
+ * "product_name" and "brands" are JsonElement because the two search APIs
+ * do not send them the same way (text, list, or {"en": "..."}).
+ * Use getName() and getBrands() to read them as normal text.
  */
 public class OffProduct {
 
@@ -19,10 +25,10 @@ public class OffProduct {
     public String code;
 
     @SerializedName("product_name")
-    public String productName;
+    public JsonElement productName;
 
     @SerializedName("brands")
-    public String brands;
+    public JsonElement brands;
 
     @SerializedName("image_front_url")
     public String imageFrontUrl;
@@ -40,4 +46,49 @@ public class OffProduct {
 
     @SerializedName("nutriments")
     public JsonObject nutriments;
+
+    /** Product name as text, or null. */
+    public String getName() {
+        return asText(productName);
+    }
+
+    /** Brands as text (e.g. "Ferrero, Nutella"), or null. */
+    public String getBrands() {
+        return asText(brands);
+    }
+
+    /**
+     * Turns a JSON value into text:
+     * "abc" -> "abc", ["a","b"] -> "a, b", {"en":"abc","fr":"..."} -> "abc".
+     */
+    private static String asText(JsonElement e) {
+        if (e == null || e.isJsonNull()) {
+            return null;
+        }
+        if (e.isJsonPrimitive()) {
+            return e.getAsString();
+        }
+        if (e.isJsonArray()) {
+            JsonArray array = e.getAsJsonArray();
+            StringBuilder sb = new StringBuilder();
+            for (JsonElement item : array) {
+                String text = asText(item);
+                if (text == null || text.isEmpty()) continue;
+                if (sb.length() > 0) sb.append(", ");
+                sb.append(text);
+            }
+            return sb.length() > 0 ? sb.toString() : null;
+        }
+        if (e.isJsonObject()) {
+            JsonObject obj = e.getAsJsonObject();
+            // Prefer English, then the "main" language, then any language
+            if (obj.has("en")) return asText(obj.get("en"));
+            if (obj.has("main")) return asText(obj.get("main"));
+            for (String key : obj.keySet()) {
+                String text = asText(obj.get(key));
+                if (text != null && !text.isEmpty()) return text;
+            }
+        }
+        return null;
+    }
 }
