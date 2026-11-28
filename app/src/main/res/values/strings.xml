@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">NutriPlan</string>
+
+    <!-- Main menu -->
+    <string name="main_title">NutriPlan</string>
+    <string name="main_subtitle">Food: scan a barcode or search a product</string>
+    <string name="btn_scan">Scan a barcode</string>
+    <string name="btn_search">Search a food</string>
+
+    <!-- Scan screen -->
+    <string name="scan_title">Scan a barcode</string>
+    <string name="scan_hint">Point the camera at the barcode of the product</string>
+    <string name="scan_manual_hint">Or type the barcode (e.g. 3017624010701)</string>
+    <string name="btn_lookup">Look up</string>
+    <string name="camera_permission_denied">Camera permission refused. You can still type the barcode.</string>
+    <string name="camera_error">Could not start the camera</string>
+    <string name="barcode_empty">Please type a barcode</string>
+
+    <!-- Search screen -->
+    <string name="search_title">Search a food</string>
+    <string name="search_hint">Food name (e.g. yogurt)</string>
+    <string name="btn_go">Search</string>
+    <string name="search_empty">No product found</string>
+    <string name="search_offline_results">Offline: showing saved products only</string>
+    <string name="search_type_something">Please type at least 2 letters</string>
+
+    <!-- Nutrition screen -->
+    <string name="nutrition_title">Nutrition facts</string>
+    <string name="per_100g">Per 100 g / 100 ml</string>
+    <string name="label_energy">Energy</string>
+    <string name="label_proteins">Proteins</string>
+    <string name="label_carbs">Carbohydrates</string>
+    <string name="label_sugars">"  of which sugars"</string>
+    <string name="label_fat">Fat</string>
+    <string name="label_saturated_fat">"  of which saturated"</string>
+    <string name="label_fiber">Fiber</string>
+    <string name="label_salt">Salt</string>
+    <string name="btn_add_to_meal">Add to a meal</string>
+    <string name="btn_scan_another">Scan another product</string>
+    <string name="product_not_found">Product not found on Open Food Facts (barcode %1$s)</string>
+    <string name="from_cache">Loaded from the phone (cache)</string>
+    <string name="from_internet">Loaded from Open Food Facts</string>
+    <string name="no_allergens">Allergens: none listed</string>
+    <string name="allergens_format">Allergens: %1$s</string>
+    <string name="nutriscore_format">Nutri-Score: %1$s</string>
+    <string name="add_to_meal_todo">Coming soon: the Journal part will add this to a meal</string>
+    <string name="unknown_value">–</string>
+</resources>
