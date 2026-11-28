@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "26016573719",
+    "project_id": "nutriplan-7ef3c",
+    "storage_bucket": "nutriplan-7ef3c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:26016573719:android:c2a7b3758887bcd1176f52",
+        "android_client_info": {
+          "package_name": "com.example.nutriplan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBeIWxKVmlVrzMqmwbRGo34QWY7TqZbChs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
