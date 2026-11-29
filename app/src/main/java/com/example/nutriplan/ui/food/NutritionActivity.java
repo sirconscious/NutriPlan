@@ -7,7 +7,6 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -15,6 +14,9 @@ import com.example.nutriplan.R;
 import com.example.nutriplan.data.FoodRepository;
 import com.example.nutriplan.data.model.FoodProduct;
 import com.example.nutriplan.data.model.NutritionInfo;
+import com.example.nutriplan.ui.journal.AddToMealDialog;
+import com.example.nutriplan.ui.journal.JournalActivity;
+import com.example.nutriplan.util.DateUtils;
 
 import java.util.Locale;
 
@@ -52,7 +54,9 @@ public class NutritionActivity extends AppCompatActivity {
 
         btnAddToMeal.setOnClickListener(v -> onAddToMealClicked());
         btnScanAnother.setOnClickListener(v -> {
-            startActivity(new Intent(this, ScanActivity.class));
+            Intent intent = new Intent(this, ScanActivity.class);
+            intent.putExtra(JournalActivity.EXTRA_DATE, getIntent().getStringExtra(JournalActivity.EXTRA_DATE));
+            startActivity(intent);
             finish();
         });
 
@@ -122,27 +126,22 @@ public class NutritionActivity extends AppCompatActivity {
         } else {
             setText(R.id.tvAllergens, getString(R.string.allergens_format, allergens));
         }
-        // TODO (Journal / allergy check, teammate): compare product.getAllergens()
-        //  with the user's allergies from Firestore and show a warning here.
+        // The allergy check with the user's profile is done in AddToMealDialog
 
         setText(R.id.tvSource, getString(fromCache ? R.string.from_cache : R.string.from_internet));
     }
 
-    /**
-     * Hook for the Journal part (teammate).
-     * TODO (Journal): open the "add to meal" screen, for example:
-     *   Intent i = new Intent(this, AddMealActivity.class);
-     *   i.putExtra(NutritionActivity.EXTRA_BARCODE, currentProduct.getBarcode());
-     *   startActivity(i);
-     * The Journal screen can then get the full product with
-     *   new FoodRepository(this).getProductByBarcode(barcode, callback)
-     * (it will come from the Room cache, so it works offline).
-     */
+    /** Opens the "add to a meal" flow (allergy check, then meal + grams). */
     private void onAddToMealClicked() {
         if (currentProduct == null) {
             return;
         }
-        Toast.makeText(this, R.string.add_to_meal_todo, Toast.LENGTH_SHORT).show();
+        // Date of the journal we come from, or today
+        String date = getIntent().getStringExtra(JournalActivity.EXTRA_DATE);
+        if (date == null) {
+            date = DateUtils.today();
+        }
+        AddToMealDialog.show(this, currentProduct, date);
     }
 
     private void showMessage(String message) {

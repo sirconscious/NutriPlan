@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.nutriplan.R;
 import com.example.nutriplan.data.FoodRepository;
 import com.example.nutriplan.data.model.FoodProduct;
+import com.example.nutriplan.ui.journal.JournalActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,6 +60,8 @@ public class FoodSearchActivity extends AppCompatActivity {
             FoodProduct product = results.get(position);
             Intent intent = new Intent(this, NutritionActivity.class);
             intent.putExtra(NutritionActivity.EXTRA_BARCODE, product.getBarcode());
+            // Forward the journal date if we come from the journal (can be null)
+            intent.putExtra(JournalActivity.EXTRA_DATE, getIntent().getStringExtra(JournalActivity.EXTRA_DATE));
             startActivity(intent);
         });
 

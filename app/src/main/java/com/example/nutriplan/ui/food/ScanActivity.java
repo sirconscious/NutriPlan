@@ -25,6 +25,7 @@ import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
 
 import com.example.nutriplan.R;
+import com.example.nutriplan.ui.journal.JournalActivity;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.mlkit.vision.barcode.BarcodeScanner;
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions;
@@ -179,6 +180,8 @@ public class ScanActivity extends AppCompatActivity {
     private void openNutritionScreen(String barcode) {
         Intent intent = new Intent(this, NutritionActivity.class);
         intent.putExtra(NutritionActivity.EXTRA_BARCODE, barcode);
+        // Forward the journal date if we come from the journal (can be null)
+        intent.putExtra(JournalActivity.EXTRA_DATE, getIntent().getStringExtra(JournalActivity.EXTRA_DATE));
         startActivity(intent);
     }
 
