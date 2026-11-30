@@ -1,5 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- NutriPlan colors: fresh green (health) + orange (energy) accents. Light theme only. -->
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Main green -->
+    <color name="green_primary">#2E7D32</color>
+    <color name="green_on_primary">#FFFFFF</color>
+    <color name="green_container">#C8E6C9</color>
+    <color name="green_on_container">#0B3D0F</color>
+
+    <!-- Secondary (soft teal) and tertiary (orange) -->
+    <color name="teal_secondary">#00796B</color>
+    <color name="teal_container">#B2DFDB</color>
+    <color name="teal_on_container">#00332C</color>
+    <color name="orange_tertiary">#EF6C00</color>
+    <color name="orange_container">#FFE0B2</color>
+    <color name="orange_on_container">#4A1F00</color>
+
+    <!-- Backgrounds and text -->
+    <color name="background">#F6FAF5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#E3EDE1</color>
+    <color name="on_surface">#1A1C19</color>
+    <color name="on_surface_variant">#5A6357</color>
+    <color name="outline">#C3CCC0</color>
+    <color name="error">#C62828</color>
+
+    <!-- Water -->
+    <color name="water_blue">#1E88E5</color>
+    <color name="water_container">#D6EAFB</color>
+
+    <!-- Nutri-Score letters (official colors) -->
+    <color name="nutriscore_a">#038141</color>
+    <color name="nutriscore_b">#85BB2F</color>
+    <color name="nutriscore_c">#FECB02</color>
+    <color name="nutriscore_d">#EE8100</color>
+    <color name="nutriscore_e">#E63E11</color>
 </resources>
