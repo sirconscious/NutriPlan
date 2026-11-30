@@ -27,6 +27,7 @@ import com.example.nutriplan.data.model.Gender;
 import com.example.nutriplan.data.model.Goal;
 import com.example.nutriplan.data.model.UserProfile;
 import com.example.nutriplan.util.AllergyChecker;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -90,7 +91,7 @@ public class ProfileActivity extends AppCompatActivity {
         // One CheckBox per allergen, created in code
         LinearLayout layoutAllergies = findViewById(R.id.layoutAllergies);
         for (String allergen : AllergyChecker.COMMON_ALLERGENS) {
-            CheckBox box = new CheckBox(this);
+            CheckBox box = new MaterialCheckBox(this); // Material look, still a CheckBox
             box.setText(allergen);
             layoutAllergies.addView(box);
             allergyBoxes.add(box);
