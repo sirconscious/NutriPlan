@@ -48,6 +48,7 @@
 
     <!-- Auth, dashboard, profile, journal, plan, stats, water, reminders -->
     <string name="login_title">Welcome to NutriPlan</string>
+    <string name="login_subtitle">Eat well, plan better</string>
     <string name="hint_email">Email</string>
     <string name="hint_password">Password</string>
     <string name="btn_login">Log in</string>
@@ -70,6 +71,10 @@
     <string name="dashboard_macros">Protein %1$d/%2$d g · Carbs %3$d/%4$d g · Fat %5$d/%6$d g</string>
     <string name="water_today">Water today: %1$d / %2$d glasses</string>
     <string name="btn_journal">Food journal</string>
+    <string name="features">What do you want to do?</string>
+    <string name="btn_scan_short">Scan</string>
+    <string name="btn_search_short">Search</string>
+    <string name="ring_text">%1$d\nkcal eaten</string>
     <string name="btn_meal_plan">Meal plan</string>
     <string name="btn_shopping_list">Shopping list</string>
     <string name="btn_statistics">Statistics</string>
@@ -78,6 +83,8 @@
     <string name="btn_profile">My profile</string>
     <string name="btn_logout">Log out</string>
     <string name="profile_title">My profile</string>
+    <string name="section_about_you">About you</string>
+    <string name="section_activity_goal">Activity and goal</string>
     <string name="label_gender">Gender</string>
     <string name="gender_male">Male</string>
     <string name="gender_female">Female</string>
@@ -95,8 +102,8 @@
     <string name="error_weight">Weight between 30 and 300 kg</string>
     <string name="target_result">Your daily target: %1$d kcal\nProtein %2$d g · Carbs %3$d g · Fat %4$d g</string>
     <string name="journal_title">Food journal</string>
-    <string name="prev_day">&lt;</string>
-    <string name="next_day">&gt;</string>
+    <string name="prev_day_desc">Previous day</string>
+    <string name="next_day_desc">Next day</string>
     <string name="today">Today</string>
     <string name="journal_empty">Nothing eaten this day yet. Tap \"Add food\".</string>
     <string name="journal_totals">Total: %1$d kcal · P %2$.1f g · C %3$.1f g · F %4$.1f g</string>
@@ -134,6 +141,7 @@
     <string name="stats_info">Calories of the last 7 days. Dashed red line = your daily target.</string>
     <string name="stats_summary">Average: %1$d kcal per day (target %2$d kcal)\nDays under the target: %3$d of %4$d days with food</string>
     <string name="water_title">Water</string>
+    <string name="glasses">glasses today</string>
     <string name="water_count">%1$d / %2$d</string>
     <string name="btn_water_minus">- 1 glass</string>
     <string name="btn_water_plus">+ 1 glass</string>

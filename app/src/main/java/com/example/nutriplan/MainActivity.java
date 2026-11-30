@@ -2,7 +2,7 @@ package com.example.nutriplan;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Button;
+import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -43,6 +43,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvRemaining;
     private TextView tvMacros;
     private TextView tvWaterToday;
+    private TextView tvRingText;
     private ProgressBar pbCalories;
 
     private final ProfileRepository profileRepository = new ProfileRepository();
@@ -68,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
         tvMacros = findViewById(R.id.tvMacros);
         tvWaterToday = findViewById(R.id.tvWaterToday);
         pbCalories = findViewById(R.id.pbCalories);
+        tvRingText = findViewById(R.id.tvRingText);
 
         // One button = one screen
         openOnClick(R.id.btnScan, ScanActivity.class);
@@ -80,8 +82,8 @@ public class MainActivity extends AppCompatActivity {
         openOnClick(R.id.btnReminders, RemindersActivity.class);
         openOnClick(R.id.btnProfile, ProfileActivity.class);
 
-        Button btnLogout = findViewById(R.id.btnLogout);
-        btnLogout.setOnClickListener(v -> {
+        View tileLogout = findViewById(R.id.btnLogout);
+        tileLogout.setOnClickListener(v -> {
             FirebaseAuth.getInstance().signOut();
             goToLogin();
         });
@@ -96,9 +98,10 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void openOnClick(int buttonId, Class<?> screen) {
-        Button button = findViewById(buttonId);
-        button.setOnClickListener(v -> startActivity(new Intent(this, screen)));
+    /** The tiles are cards (MaterialCardView), so we use View, not Button. */
+    private void openOnClick(int tileId, Class<?> screen) {
+        View tile = findViewById(tileId);
+        tile.setOnClickListener(v -> startActivity(new Intent(this, screen)));
     }
 
     private void loadDashboard() {
@@ -149,6 +152,7 @@ public class MainActivity extends AppCompatActivity {
 
                 tvTarget.setText(getString(R.string.dashboard_target, goal, eaten));
                 pbCalories.setProgress(goal > 0 ? Math.min(100, eaten * 100 / goal) : 0);
+                tvRingText.setText(getString(R.string.ring_text, eaten));
                 if (remaining >= 0) {
                     tvRemaining.setText(getString(R.string.dashboard_remaining, remaining));
                 } else {
