@@ -84,13 +84,19 @@ public class FoodRepository {
         executor.execute(() -> {
             // 1. Room first
             FoodProduct cached = foodDao.getByBarcode(barcode);
-            if (cached != null) {
+            boolean online = NetworkUtils.isOnline(appContext);
+            if (cached != null && (hasCalories(cached) || !online)) {
                 callback.onProductFound(cached, true);
                 return;
             }
+            // A cached product WITHOUT calories (e.g. saved from a search result, or by an
+            // older version of the app) is downloaded again to get the full nutrition.
+            if (cached != null) {
+                Log.d(TAG, "cached " + barcode + " has no calories, downloading it again");
+            }
 
             // 2. No cache and no internet: we cannot do anything
-            if (!NetworkUtils.isOnline(appContext)) {
+            if (!online) {
                 callback.onError("No internet connection. Connect and try again.");
                 return;
             }
@@ -119,6 +125,10 @@ public class FoodRepository {
             } catch (IOException e) {
                 // Timeout, no DNS, connection lost...
                 Log.e(TAG, "product " + barcode + " failed", e);
+                if (cached != null) {
+                    callback.onProductFound(cached, true); // better than nothing
+                    return;
+                }
                 callback.onError("Network problem: " + e.getMessage());
             } catch (RuntimeException e) {
                 // Unexpected JSON, etc.
@@ -153,7 +163,7 @@ public class FoodRepository {
                             text, SEARCH_PAGE_SIZE, OpenFoodFactsApi.FIELDS).execute();
                     List<FoodProduct> results = readSearchResponse("new search", response);
                     if (results != null) {
-                        foodDao.insertAll(results);
+                        cacheSearchResults(results);
                         callback.onResults(results, false);
                         return;
                     }
@@ -169,7 +179,7 @@ public class FoodRepository {
                             text, SEARCH_PAGE_SIZE, OpenFoodFactsApi.FIELDS).execute();
                     List<FoodProduct> results = readSearchResponse("old search", response);
                     if (results != null) {
-                        foodDao.insertAll(results);
+                        cacheSearchResults(results);
                         callback.onResults(results, false);
                         return;
                     }
@@ -193,6 +203,26 @@ public class FoodRepository {
                 callback.onError(problem + " Nothing saved on the phone for \"" + text + "\".");
             }
         });
+    }
+
+    /**
+     * Saves search results in Room, but only the ones with calories.
+     * (The search API sometimes sends less nutrition data than the product API,
+     * and we do not want to replace a good cached product with a worse one.)
+     */
+    private void cacheSearchResults(List<FoodProduct> results) {
+        List<FoodProduct> complete = new ArrayList<>();
+        for (FoodProduct p : results) {
+            if (hasCalories(p)) {
+                complete.add(p);
+            }
+        }
+        foodDao.insertAll(complete);
+    }
+
+    private static boolean hasCalories(FoodProduct product) {
+        NutritionInfo n = product.getNutrition();
+        return n != null && n.getEnergyKcal() != null && n.getEnergyKcal() > 0;
     }
 
     /**
@@ -237,15 +267,6 @@ public class FoodRepository {
         NutritionInfo info = new NutritionInfo();
         JsonObject n = off.nutriments;
         if (n != null) {
-            Double kcal = readDouble(n, "energy-kcal_100g");
-            if (kcal == null) {
-                // Some products only have kJ: 1 kcal = 4.184 kJ
-                Double kj = readDouble(n, "energy_100g");
-                if (kj != null) {
-                    kcal = kj / 4.184;
-                }
-            }
-            info.setEnergyKcal(kcal);
             info.setProteins(readDouble(n, "proteins_100g"));
             info.setCarbohydrates(readDouble(n, "carbohydrates_100g"));
             info.setSugars(readDouble(n, "sugars_100g"));
@@ -253,9 +274,54 @@ public class FoodRepository {
             info.setSaturatedFat(readDouble(n, "saturated-fat_100g"));
             info.setFiber(readDouble(n, "fiber_100g"));
             info.setSalt(readDouble(n, "salt_100g"));
+
+            Double kcal = readEnergyKcal(n, info);
+            if (kcal == null) {
+                Log.w(TAG, "no energy for " + barcode + ", nutriments = " + n);
+            }
+            info.setEnergyKcal(kcal);
         }
         product.setNutrition(info);
         return product;
+    }
+
+    /**
+     * Calories per 100 g / 100 ml. Open Food Facts is not always complete
+     * (drinks often only have kJ), so we try several fields in this order:
+     *   1. energy-kcal_100g
+     *   2. energy-kj_100g / 4.184   (1 kcal = 4.184 kJ)
+     *   3. energy_100g / 4.184      (energy_100g is always in kJ)
+     *   4. calculated from the macros: 4 x carbs + 4 x proteins + 9 x fat
+     * Returns null if nothing is known.
+     */
+    private Double readEnergyKcal(JsonObject n, NutritionInfo info) {
+        Double kcal = readDouble(n, "energy-kcal_100g");
+        if (kcal != null && kcal > 0) {
+            return kcal;
+        }
+        Double kj = readDouble(n, "energy-kj_100g");
+        if (kj == null || kj <= 0) {
+            kj = readDouble(n, "energy_100g");
+        }
+        if (kj != null && kj > 0) {
+            return kj / 4.184;
+        }
+
+        // Last chance: calculate from the macros (sugars if carbs are missing)
+        Double carbs = info.getCarbohydrates() != null ? info.getCarbohydrates() : info.getSugars();
+        if (carbs != null || info.getProteins() != null || info.getFat() != null) {
+            double fromMacros = 4 * zeroIfNull(carbs) + 4 * zeroIfNull(info.getProteins())
+                    + 9 * zeroIfNull(info.getFat());
+            if (fromMacros > 0) {
+                return fromMacros;
+            }
+        }
+        // The product really says 0 kcal (water, diet soda...)
+        return kcal;
+    }
+
+    private static double zeroIfNull(Double value) {
+        return value == null ? 0 : value;
     }
 
     /** Turns ["en:milk", "en:gluten"] into "milk, gluten". */

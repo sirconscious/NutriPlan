@@ -81,9 +81,16 @@ public class AddToMealDialog {
         spMealType.setSelection(guessMealType().ordinal());
         etGrams.setText("100");
 
-        new AlertDialog.Builder(activity)
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity)
                 .setTitle(product.getDisplayName())
-                .setView(view)
+                .setView(view);
+
+        // Open Food Facts has no calories for this product: tell the user before adding
+        if (product.getNutrition() == null || !product.getNutrition().hasCalories()) {
+            builder.setMessage(R.string.no_calories_warning);
+        }
+
+        builder
                 .setPositiveButton(R.string.add, (dialog, which) -> {
                     double grams;
                     try {
