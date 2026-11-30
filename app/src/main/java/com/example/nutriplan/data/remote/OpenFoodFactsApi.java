@@ -20,7 +20,8 @@ public interface OpenFoodFactsApi {
 
     /** Fields we need for FoodProduct + NutritionInfo. */
     String FIELDS = "code,product_name,brands,image_front_url,nutriscore_grade,"
-            + "allergens_from_ingredients,allergens_tags,nutriments";
+            + "allergens_from_ingredients,allergens_tags,nutriments,"
+            + "quantity,product_quantity,product_quantity_unit,serving_quantity,serving_size";
 
     /** Get one product with its barcode (example: 3017624010701 = Nutella). */
     @GET("api/v2/product/{barcode}.json")

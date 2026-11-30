@@ -38,8 +38,8 @@ public class FoodEntryAdapter extends ArrayAdapter<FoodEntry> {
             tvMeal.setText(entry.getMealType() != null ? entry.getMealType().getLabel() : "");
             tvName.setText(entry.getFoodName());
             tvDetails.setText(String.format(Locale.getDefault(),
-                    "%.0f g  ·  %.0f kcal  ·  P %.1f g  C %.1f g  F %.1f g",
-                    entry.getGrams(), entry.getCalories(), entry.getProteins(),
+                    "%.0f %s  ·  %.0f kcal  ·  P %.1f g  C %.1f g  F %.1f g",
+                    entry.getGrams(), entry.getUnit() != null ? entry.getUnit() : "g", entry.getCalories(), entry.getProteins(),
                     entry.getCarbohydrates(), entry.getFat()));
         }
         return convertView;

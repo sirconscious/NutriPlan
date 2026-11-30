@@ -13,8 +13,9 @@ import com.example.nutriplan.data.model.FoodProduct;
  *
  * For now it only holds the Food cache. Teammates can add their own
  * entities here later (remember to increase the version number).
+ * Version 2: FoodProduct got unit / quantity columns.
  */
-@Database(entities = {FoodProduct.class}, version = 1, exportSchema = false)
+@Database(entities = {FoodProduct.class}, version = 2, exportSchema = false)
 public abstract class NutriPlanDatabase extends RoomDatabase {
 
     private static final String DATABASE_NAME = "nutriplan.db";
@@ -32,7 +33,11 @@ public abstract class NutriPlanDatabase extends RoomDatabase {
                             context.getApplicationContext(),
                             NutriPlanDatabase.class,
                             DATABASE_NAME
-                    ).build();
+                    )
+                            // The table is only a cache of Open Food Facts, so when we change it
+                            // (new version number) we simply delete it and download again.
+                            .fallbackToDestructiveMigration()
+                            .build();
                 }
             }
         }

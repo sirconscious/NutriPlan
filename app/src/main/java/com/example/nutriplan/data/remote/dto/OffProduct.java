@@ -47,6 +47,26 @@ public class OffProduct {
     @SerializedName("nutriments")
     public JsonObject nutriments;
 
+    /** Package size as written on the box, e.g. "50 cl" or "1 kg". */
+    @SerializedName("quantity")
+    public String quantity;
+
+    /** Package size as a number (in g or ml), e.g. 500. Can be text or number in the JSON. */
+    @SerializedName("product_quantity")
+    public JsonElement productQuantity;
+
+    /** "g" or "ml" (not always given). */
+    @SerializedName("product_quantity_unit")
+    public String productQuantityUnit;
+
+    /** One portion as a number (in g or ml), e.g. 250. */
+    @SerializedName("serving_quantity")
+    public JsonElement servingQuantity;
+
+    /** One portion as text, e.g. "250 ml". */
+    @SerializedName("serving_size")
+    public String servingSize;
+
     /** Product name as text, or null. */
     public String getName() {
         return asText(productName);

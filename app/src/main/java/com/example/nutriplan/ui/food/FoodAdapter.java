@@ -46,7 +46,8 @@ public class FoodAdapter extends ArrayAdapter<FoodProduct> {
 
             NutritionInfo n = product.getNutrition();
             if (n != null && n.hasCalories()) {
-                tvKcal.setText(String.format(Locale.getDefault(), "%.0f kcal / 100 g", n.getEnergyKcal()));
+                tvKcal.setText(String.format(Locale.getDefault(), "%.0f kcal / 100 %s",
+                        n.getEnergyKcal(), product.getUnitOrGrams()));
             } else {
                 tvKcal.setText("");
             }

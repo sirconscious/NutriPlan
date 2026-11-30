@@ -19,8 +19,11 @@ import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import retrofit2.Response;
 
@@ -58,6 +61,12 @@ public class FoodRepository {
     }
 
     private static final int SEARCH_PAGE_SIZE = 25;
+
+    // "50 cl", "1,5 L", "330ml" -> liquid
+    private static final Pattern LIQUID_PATTERN = Pattern.compile("\\d\\s*(ml|cl|l)\\b");
+    // number + unit, e.g. "50 cl" -> group(1) = "50", group(2) = "cl"
+    private static final Pattern QUANTITY_PATTERN =
+            Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*(kg|g|ml|cl|l)\\b");
 
     // Logcat tags: filter on "FoodSearch" or "FoodRepository" in Android Studio
     private static final String TAG = "FoodRepository";
@@ -264,6 +273,12 @@ public class FoodRepository {
         product.setAllergens(readAllergens(off));
         product.setLastUpdated(System.currentTimeMillis());
 
+        // Package size and unit (g for food, ml for drinks)
+        product.setQuantityText(off.quantity);
+        product.setUnit(readUnit(off));
+        product.setPackageQuantity(readQuantity(off.productQuantity, off.quantity));
+        product.setServingQuantity(readQuantity(off.servingQuantity, off.servingSize));
+
         NutritionInfo info = new NutritionInfo();
         JsonObject n = off.nutriments;
         if (n != null) {
@@ -322,6 +337,56 @@ public class FoodRepository {
 
     private static double zeroIfNull(Double value) {
         return value == null ? 0 : value;
+    }
+
+    /** "ml" if the product is a drink ("50 cl", "1.5 L", "330 ml"...), otherwise "g". */
+    private String readUnit(OffProduct off) {
+        if (off.productQuantityUnit != null) {
+            String u = off.productQuantityUnit.trim().toLowerCase(Locale.ROOT);
+            if (u.equals("ml") || u.equals("cl") || u.equals("l")) return FoodProduct.UNIT_ML;
+            if (u.equals("g") || u.equals("kg")) return FoodProduct.UNIT_GRAMS;
+        }
+        if (off.quantity != null && LIQUID_PATTERN.matcher(off.quantity.toLowerCase(Locale.ROOT)).find()) {
+            return FoodProduct.UNIT_ML;
+        }
+        return FoodProduct.UNIT_GRAMS;
+    }
+
+    /**
+     * A quantity in g or ml: the number field if Open Food Facts has it,
+     * otherwise we read the text ("50 cl" -> 500, "1,5 L" -> 1500, "250 g" -> 250).
+     */
+    private Double readQuantity(JsonElement number, String text) {
+        if (number != null && number.isJsonPrimitive()) {
+            try {
+                double value = Double.parseDouble(number.getAsString().trim().replace(',', '.'));
+                if (value > 0) return value;
+            } catch (NumberFormatException e) {
+                // try the text below
+            }
+        }
+        if (text == null) {
+            return null;
+        }
+        Matcher m = QUANTITY_PATTERN.matcher(text.toLowerCase(Locale.ROOT));
+        if (!m.find()) {
+            return null;
+        }
+        double value;
+        try {
+            value = Double.parseDouble(m.group(1).replace(',', '.'));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        switch (m.group(2)) {
+            case "kg":
+            case "l":
+                return value * 1000;
+            case "cl":
+                return value * 10;
+            default: // g, ml
+                return value;
+        }
     }
 
     /** Turns ["en:milk", "en:gluten"] into "milk, gluten". */

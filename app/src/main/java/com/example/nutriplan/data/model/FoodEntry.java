@@ -3,7 +3,7 @@ package com.example.nutriplan.data.model;
 import java.util.UUID;
 
 /**
- * One food eaten in a meal, e.g. "150 g of yogurt at breakfast".
+ * One food eaten in a meal, e.g. "150 g of yogurt at breakfast" or "500 ml of Orangina".
  * The nutrients are already calculated for the grams eaten
  * (values per 100 g x grams / 100), so the journal does not need the API.
  */
@@ -13,7 +13,9 @@ public class FoodEntry {
     private String barcode;
     private String foodName;
     private MealType mealType;
+    /** Quantity eaten, in "unit" (g or ml). The name stays "grams" for old Firestore data. */
     private double grams;
+    private String unit = FoodProduct.UNIT_GRAMS;
     private double calories;
     private double proteins;
     private double carbohydrates;
@@ -32,6 +34,7 @@ public class FoodEntry {
         entry.foodName = product.getDisplayName();
         entry.mealType = mealType;
         entry.grams = grams;
+        entry.unit = product.getUnitOrGrams();
         entry.timestamp = System.currentTimeMillis();
 
         NutritionInfo n = product.getNutrition();
@@ -63,6 +66,9 @@ public class FoodEntry {
 
     public double getGrams() { return grams; }
     public void setGrams(double grams) { this.grams = grams; }
+
+    public String getUnit() { return unit; }
+    public void setUnit(String unit) { this.unit = unit; }
 
     public double getCalories() { return calories; }
     public void setCalories(double calories) { this.calories = calories; }

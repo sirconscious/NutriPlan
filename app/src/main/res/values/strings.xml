@@ -26,6 +26,8 @@
     <!-- Nutrition screen -->
     <string name="nutrition_title">Nutrition facts</string>
     <string name="per_100g">Per 100 g / 100 ml</string>
+    <string name="per_100_unit">Per 100 %1$s</string>
+    <string name="package_size">Package: %1$s</string>
     <string name="label_energy">Energy</string>
     <string name="label_proteins">Proteins</string>
     <string name="label_carbs">Carbohydrates</string>
@@ -107,7 +109,12 @@
     <string name="food_deleted">Deleted</string>
     <string name="label_meal">Meal</string>
     <string name="hint_grams">Quantity (grams)</string>
-    <string name="error_grams">Please type a quantity in grams</string>
+    <string name="label_quantity">Quantity</string>
+    <string name="qty_100">100 %1$s</string>
+    <string name="qty_portion">1 portion (%1$s)</string>
+    <string name="qty_package">Whole package (%1$s)</string>
+    <string name="qty_calories_preview">= %1$d kcal</string>
+    <string name="error_grams">Please type a quantity</string>
     <string name="food_added">Added to %1$s (%2$d kcal)</string>
     <string name="allergy_warning_title">Allergy warning</string>
     <string name="allergy_warning_message">This product contains: %1$s.\nYour profile says you are allergic to it. Add it anyway?</string>

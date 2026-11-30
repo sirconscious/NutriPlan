@@ -98,7 +98,13 @@ public class NutritionActivity extends AppCompatActivity {
 
         setText(R.id.tvName, product.getDisplayName());
         setText(R.id.tvBrand, product.getBrand() != null ? product.getBrand() : "");
-        setText(R.id.tvBarcode, "Barcode: " + product.getBarcode());
+        String barcodeLine = "Barcode: " + product.getBarcode();
+        if (product.getQuantityText() != null && !product.getQuantityText().isEmpty()) {
+            barcodeLine += "  ·  " + getString(R.string.package_size, product.getQuantityText());
+        }
+        setText(R.id.tvBarcode, barcodeLine);
+        // "Per 100 g" for food, "Per 100 ml" for drinks
+        setText(R.id.tvPer100, getString(R.string.per_100_unit, product.getUnitOrGrams()));
 
         String score = product.getNutriScore();
         if (score != null && score.length() == 1) {
