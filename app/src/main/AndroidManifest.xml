@@ -11,6 +11,10 @@
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
+    <!-- Reminders: show notifications (asked at runtime on Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Reminders: plan the alarms again after the phone restarts -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:allowBackup="true"
@@ -21,8 +25,9 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.NutriPlan">
+        <!-- First screen: LoginActivity (goes to MainActivity if already logged in) -->
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.auth.LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -31,6 +36,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.auth.RegisterActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Home dashboard -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.profile.ProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Food area screens -->
         <activity
@@ -43,6 +62,38 @@
         <activity
             android:name=".ui.food.NutritionActivity"
             android:exported="false" />
+
+        <!-- Journal, meal plan, statistics, water, reminders -->
+        <activity
+            android:name=".ui.journal.JournalActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.plan.MealPlanActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.plan.ShoppingListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.stats.StatisticsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.water.WaterActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.reminders.RemindersActivity"
+            android:exported="false" />
+
+        <!-- Reminders: AlarmManager -> notification, and re-plan after a restart -->
+        <receiver
+            android:name=".ui.reminders.ReminderReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".ui.reminders.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>
