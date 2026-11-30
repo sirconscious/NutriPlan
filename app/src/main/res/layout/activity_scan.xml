@@ -1,47 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Scan screen: camera preview on top, manual barcode input at the bottom -->
+<!-- Scan screen: camera preview in a rounded card, manual barcode below -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="@dimen/screen_padding">
 
     <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/scan_title"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        style="@style/NutriPlan.ScreenTitle"
+        android:text="@string/scan_title" />
 
     <TextView
         android:id="@+id/tvScanHint"
+        style="@style/NutriPlan.Hint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="@dimen/space_s"
         android:text="@string/scan_hint" />
 
     <!-- CameraX draws the camera image here -->
-    <androidx.camera.view.PreviewView
-        android:id="@+id/previewView"
+    <com.google.android.material.card.MaterialCardView
+        style="@style/NutriPlan.Card"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1"
+        app:cardBackgroundColor="@color/black">
 
-    <EditText
-        android:id="@+id/etBarcode"
+        <androidx.camera.view.PreviewView
+            android:id="@+id/previewView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/NutriPlan.TextField"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="@string/scan_manual_hint"
-        android:importantForAutofill="no"
-        android:inputType="number" />
+        android:layout_marginTop="@dimen/space_m"
+        android:hint="@string/scan_manual_hint">
 
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etBarcode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="number" />
+    </com.google.android.material.textfield.TextInputLayout>
     <Button
         android:id="@+id/btnLookup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/btn_lookup" />
-
+        android:layout_marginTop="@dimen/space_s"
+        android:text="@string/btn_lookup"
+        app:icon="@drawable/ic_search" />
 </LinearLayout>

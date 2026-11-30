@@ -1,6 +1,7 @@
 package com.example.nutriplan.ui.food;
 
 import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -9,6 +10,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.example.nutriplan.R;
 import com.example.nutriplan.data.FoodRepository;
@@ -106,12 +108,7 @@ public class NutritionActivity extends AppCompatActivity {
         // "Per 100 g" for food, "Per 100 ml" for drinks
         setText(R.id.tvPer100, getString(R.string.per_100_unit, product.getUnitOrGrams()));
 
-        String score = product.getNutriScore();
-        if (score != null && score.length() == 1) {
-            setText(R.id.tvNutriScore, getString(R.string.nutriscore_format, score.toUpperCase(Locale.ROOT)));
-        } else {
-            setText(R.id.tvNutriScore, "");
-        }
+        showNutriScore(product.getNutriScore());
 
         NutritionInfo n = product.getNutrition();
         if (n == null) {
@@ -148,6 +145,32 @@ public class NutritionActivity extends AppCompatActivity {
             date = DateUtils.today();
         }
         AddToMealDialog.show(this, currentProduct, date);
+    }
+
+    /** Colored rounded badge "Nutri-Score: A" (official colors), hidden if unknown. */
+    private void showNutriScore(String score) {
+        TextView tvScore = findViewById(R.id.tvNutriScore);
+        if (score == null || score.length() != 1) {
+            tvScore.setVisibility(View.GONE);
+            return;
+        }
+        int colorRes;
+        switch (score.toLowerCase(Locale.ROOT)) {
+            case "a": colorRes = R.color.nutriscore_a; break;
+            case "b": colorRes = R.color.nutriscore_b; break;
+            case "c": colorRes = R.color.nutriscore_c; break;
+            case "d": colorRes = R.color.nutriscore_d; break;
+            case "e": colorRes = R.color.nutriscore_e; break;
+            default:
+                tvScore.setVisibility(View.GONE);
+                return;
+        }
+        GradientDrawable badge = new GradientDrawable();
+        badge.setColor(ContextCompat.getColor(this, colorRes));
+        badge.setCornerRadius(12 * getResources().getDisplayMetrics().density);
+        tvScore.setBackground(badge);
+        tvScore.setText(getString(R.string.nutriscore_format, score.toUpperCase(Locale.ROOT)));
+        tvScore.setVisibility(View.VISIBLE);
     }
 
     private void showMessage(String message) {

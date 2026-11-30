@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nutrition screen: shows one FoodProduct and its NutritionInfo -->
+<!-- Nutrition screen: product card, nutrition table card, allergens card -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:fillViewport="true"
     android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="@dimen/screen_padding">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/nutrition_title"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            style="@style/NutriPlan.ScreenTitle"
+            android:text="@string/nutrition_title" />
 
         <ProgressBar
             android:id="@+id/progressNutrition"
@@ -28,11 +28,10 @@
         <!-- Shown when the product is not found or there is no network -->
         <TextView
             android:id="@+id/tvMessage"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textSize="16sp"
-            android:visibility="gone" />
+            style="@style/NutriPlan.EmptyState"
+            android:visibility="gone"
+            app:drawableTopCompat="@drawable/ic_search"
+            app:drawableTint="?attr/colorOutline" />
 
         <!-- Product details, hidden until the product is loaded -->
         <LinearLayout
@@ -42,138 +41,258 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <TextView
-                android:id="@+id/tvName"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/NutriPlan.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="0dp">
 
-            <TextView
-                android:id="@+id/tvBrand"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tvBarcode"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvNutriScore"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textStyle="bold" />
+                            <TextView
+                                android:id="@+id/tvName"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="?attr/textAppearanceTitleLarge"
+                                android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:id="@+id/tvPer100"
-                android:layout_marginTop="16dp"
-                android:text="@string/per_100g"
-                android:textStyle="italic" />
+                            <TextView
+                                android:id="@+id/tvBrand"
+                                style="@style/NutriPlan.Hint"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
 
-            <TableLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:stretchColumns="1">
+                        <!-- Nutri-Score badge (color set in NutritionActivity) -->
+                        <TextView
+                            android:id="@+id/tvNutriScore"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_s"
+                            android:paddingStart="12dp"
+                            android:paddingTop="6dp"
+                            android:paddingEnd="12dp"
+                            android:paddingBottom="6dp"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textColor="@color/white"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+                    </LinearLayout>
 
-                <TableRow android:paddingTop="4dp" android:paddingBottom="4dp">
-                    <TextView android:text="@string/label_energy" />
                     <TextView
-                        android:id="@+id/tvEnergy"
-                        android:gravity="end"
-                        android:text="@string/unknown_value" />
-                </TableRow>
-
-                <TableRow android:paddingTop="4dp" android:paddingBottom="4dp">
-                    <TextView android:text="@string/label_proteins" />
-                    <TextView
-                        android:id="@+id/tvProteins"
-                        android:gravity="end"
-                        android:text="@string/unknown_value" />
-                </TableRow>
-
-                <TableRow android:paddingTop="4dp" android:paddingBottom="4dp">
-                    <TextView android:text="@string/label_carbs" />
-                    <TextView
-                        android:id="@+id/tvCarbs"
-                        android:gravity="end"
-                        android:text="@string/unknown_value" />
-                </TableRow>
-
-                <TableRow android:paddingTop="4dp" android:paddingBottom="4dp">
-                    <TextView android:text="@string/label_sugars" />
-                    <TextView
-                        android:id="@+id/tvSugars"
-                        android:gravity="end"
-                        android:text="@string/unknown_value" />
-                </TableRow>
-
-                <TableRow android:paddingTop="4dp" android:paddingBottom="4dp">
-                    <TextView android:text="@string/label_fat" />
-                    <TextView
-                        android:id="@+id/tvFat"
-                        android:gravity="end"
-                        android:text="@string/unknown_value" />
-                </TableRow>
-
-                <TableRow android:paddingTop="4dp" android:paddingBottom="4dp">
-                    <TextView android:text="@string/label_saturated_fat" />
-                    <TextView
-                        android:id="@+id/tvSaturatedFat"
-                        android:gravity="end"
-                        android:text="@string/unknown_value" />
-                </TableRow>
-
-                <TableRow android:paddingTop="4dp" android:paddingBottom="4dp">
-                    <TextView android:text="@string/label_fiber" />
-                    <TextView
-                        android:id="@+id/tvFiber"
-                        android:gravity="end"
-                        android:text="@string/unknown_value" />
-                </TableRow>
-
-                <TableRow android:paddingTop="4dp" android:paddingBottom="4dp">
-                    <TextView android:text="@string/label_salt" />
-                    <TextView
-                        android:id="@+id/tvSalt"
-                        android:gravity="end"
-                        android:text="@string/unknown_value" />
-                </TableRow>
-
-            </TableLayout>
-
-            <TextView
-                android:id="@+id/tvAllergens"
+                        android:id="@+id/tvBarcode"
+                        style="@style/NutriPlan.Hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/NutriPlan.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" />
+                android:layout_marginTop="@dimen/space_s">
 
-            <TextView
-                android:id="@+id/tvSource"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding">
+                    <TextView
+                        android:id="@+id/tvPer100"
+                        style="@style/NutriPlan.CardTitle"
+                        android:text="@string/per_100g" />
+
+                    <TableLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:stretchColumns="1">
+
+                    <TableRow
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
+
+                        <TextView
+                            android:text="@string/label_energy"
+                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                        <TextView
+                            android:id="@+id/tvEnergy"
+                            android:gravity="end"
+                            android:text="@string/unknown_value"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textStyle="bold" />
+                    </TableRow>
+
+                    <TableRow
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
+
+                        <TextView
+                            android:text="@string/label_proteins"
+                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                        <TextView
+                            android:id="@+id/tvProteins"
+                            android:gravity="end"
+                            android:text="@string/unknown_value"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textStyle="bold" />
+                    </TableRow>
+
+                    <TableRow
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
+
+                        <TextView
+                            android:text="@string/label_carbs"
+                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                        <TextView
+                            android:id="@+id/tvCarbs"
+                            android:gravity="end"
+                            android:text="@string/unknown_value"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textStyle="bold" />
+                    </TableRow>
+
+                    <TableRow
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
+
+                        <TextView
+                            android:text="@string/label_sugars"
+                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                        <TextView
+                            android:id="@+id/tvSugars"
+                            android:gravity="end"
+                            android:text="@string/unknown_value"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textStyle="bold" />
+                    </TableRow>
+
+                    <TableRow
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
+
+                        <TextView
+                            android:text="@string/label_fat"
+                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                        <TextView
+                            android:id="@+id/tvFat"
+                            android:gravity="end"
+                            android:text="@string/unknown_value"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textStyle="bold" />
+                    </TableRow>
+
+                    <TableRow
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
+
+                        <TextView
+                            android:text="@string/label_saturated_fat"
+                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                        <TextView
+                            android:id="@+id/tvSaturatedFat"
+                            android:gravity="end"
+                            android:text="@string/unknown_value"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textStyle="bold" />
+                    </TableRow>
+
+                    <TableRow
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
+
+                        <TextView
+                            android:text="@string/label_fiber"
+                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                        <TextView
+                            android:id="@+id/tvFiber"
+                            android:gravity="end"
+                            android:text="@string/unknown_value"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textStyle="bold" />
+                    </TableRow>
+
+                    <TableRow
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
+
+                        <TextView
+                            android:text="@string/label_salt"
+                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                        <TextView
+                            android:id="@+id/tvSalt"
+                            android:gravity="end"
+                            android:text="@string/unknown_value"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textStyle="bold" />
+                    </TableRow>
+                    </TableLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/NutriPlan.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textSize="12sp" />
+                android:layout_marginTop="@dimen/space_s">
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding">
+                    <TextView
+                        android:id="@+id/tvAllergens"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                    <TextView
+                        android:id="@+id/tvSource"
+                        style="@style/NutriPlan.Hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
             <Button
                 android:id="@+id/btnAddToMeal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/btn_add_to_meal" />
+                android:layout_marginTop="@dimen/space_m"
+                android:text="@string/btn_add_to_meal"
+                app:icon="@drawable/ic_add" />
         </LinearLayout>
 
         <Button
             android:id="@+id/btnScanAnother"
+            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/btn_scan_another" />
-
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/btn_scan_another"
+            app:icon="@drawable/ic_barcode" />
     </LinearLayout>
 </ScrollView>
