@@ -15,6 +15,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
  *   users/{uid}/mealPlans/{yyyy-MM-dd}   -> MealPlan
  *   users/{uid}/shoppingLists/current    -> ShoppingList
  *   users/{uid}/waterLogs/{yyyy-MM-dd}   -> WaterLog
+ *   users/{uid}/chatMessages/{auto id}   -> one AI chat message
  */
 public class FirebaseHelper {
 
@@ -49,6 +50,10 @@ public class FirebaseHelper {
 
     public static CollectionReference waterLogs() {
         return userDoc().collection("waterLogs");
+    }
+
+    public static CollectionReference chatMessages() {
+        return userDoc().collection("chatMessages");
     }
 
     /** Turns a Firebase exception into a short text for a Toast. */

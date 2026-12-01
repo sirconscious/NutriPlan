@@ -24,12 +24,22 @@
             app:tint="?attr/colorPrimary" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/space_s"
+            android:layout_weight="1"
             android:text="@string/chat_title"
             android:textAppearance="?attr/textAppearanceHeadlineSmall"
             android:textStyle="bold" />
+
+        <!-- New conversation (deletes the saved chat) -->
+        <Button
+            android:id="@+id/btnNewChat"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/chat_new_title"
+            app:icon="@drawable/ic_delete" />
     </LinearLayout>
 
     <!-- Disclaimer -->

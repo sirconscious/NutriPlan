@@ -10,10 +10,12 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.nutriplan.R;
 import com.example.nutriplan.data.AssistantRepository;
+import com.example.nutriplan.data.ChatHistoryRepository;
 import com.example.nutriplan.data.DataCallback;
 import com.example.nutriplan.data.JournalRepository;
 import com.example.nutriplan.data.ProfileRepository;
@@ -31,6 +33,8 @@ import java.util.Locale;
  * AI nutrition assistant chat.
  * The user's profile and today's journal are sent as context,
  * so the answers are personal ("you have 800 kcal left today...").
+ * The conversation is saved in Firestore (ChatHistoryRepository), so it is
+ * still there next time. "New conversation" deletes it.
  */
 public class ChatActivity extends AppCompatActivity {
 
@@ -42,6 +46,7 @@ public class ChatActivity extends AppCompatActivity {
     private final List<ChatMessage> messages = new ArrayList<>();
     private ChatAdapter adapter;
     private final AssistantRepository assistant = new AssistantRepository();
+    private final ChatHistoryRepository history = new ChatHistoryRepository();
 
     // Text about the user, filled when the profile and journal are loaded
     private String userContext = "";
@@ -60,8 +65,17 @@ public class ChatActivity extends AppCompatActivity {
         adapter = new ChatAdapter(this, messages);
         lvChat.setAdapter(adapter);
 
-        // Welcome message (only shown, the AI did not write it)
-        addMessage(new ChatMessage(ChatMessage.ROLE_ASSISTANT, getString(R.string.chat_welcome)));
+        // Welcome message first, then the saved conversation from Firestore
+        showWelcome();
+        loadHistory();
+
+        Button btnNewChat = findViewById(R.id.btnNewChat);
+        btnNewChat.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle(R.string.chat_new_title)
+                .setMessage(R.string.chat_new_message)
+                .setPositiveButton(R.string.delete, (dialog, which) -> clearConversation())
+                .setNegativeButton(R.string.cancel, null)
+                .show());
 
         btnSend.setOnClickListener(v -> send());
         etMessage.setOnEditorActionListener((v, actionId, event) -> {
@@ -90,7 +104,9 @@ public class ChatActivity extends AppCompatActivity {
         }
 
         etMessage.setText("");
-        addMessage(new ChatMessage(ChatMessage.ROLE_USER, text));
+        ChatMessage question = new ChatMessage(ChatMessage.ROLE_USER, text);
+        addMessage(question);
+        history.saveMessage(question);
         setTyping(true);
 
         assistant.ask(messages, userContext, new DataCallback<String>() {
@@ -99,7 +115,9 @@ public class ChatActivity extends AppCompatActivity {
             public void onSuccess(String answer) {
                 runOnUiThread(() -> {
                     setTyping(false);
-                    addMessage(new ChatMessage(ChatMessage.ROLE_ASSISTANT, answer));
+                    ChatMessage reply = new ChatMessage(ChatMessage.ROLE_ASSISTANT, answer);
+                    addMessage(reply);
+                    history.saveMessage(reply);
                 });
             }
 
@@ -109,6 +127,47 @@ public class ChatActivity extends AppCompatActivity {
                     setTyping(false);
                     Toast.makeText(ChatActivity.this, message, Toast.LENGTH_LONG).show();
                 });
+            }
+        });
+    }
+
+    /** The welcome message is only shown, it is not saved in Firestore. */
+    private void showWelcome() {
+        messages.clear();
+        addMessage(new ChatMessage(ChatMessage.ROLE_ASSISTANT, getString(R.string.chat_welcome)));
+    }
+
+    private void loadHistory() {
+        history.loadMessages(new DataCallback<List<ChatMessage>>() {
+            @Override
+            public void onSuccess(List<ChatMessage> saved) {
+                // Keep the messages typed while loading (if any), put the saved ones before them
+                List<ChatMessage> typedMeanwhile = new ArrayList<>(messages.subList(1, messages.size()));
+                showWelcome();
+                messages.addAll(saved);
+                messages.addAll(typedMeanwhile);
+                adapter.notifyDataSetChanged();
+                lvChat.setSelection(messages.size() - 1);
+            }
+
+            @Override
+            public void onError(String message) {
+                Toast.makeText(ChatActivity.this, message, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void clearConversation() {
+        history.clearAll(new DataCallback<Void>() {
+            @Override
+            public void onSuccess(Void unused) {
+                showWelcome();
+                Toast.makeText(ChatActivity.this, R.string.chat_cleared, Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(String message) {
+                Toast.makeText(ChatActivity.this, message, Toast.LENGTH_LONG).show();
             }
         });
     }
