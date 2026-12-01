@@ -1,37 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Shopping list with checkboxes -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="@dimen/screen_padding">
+
     <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:text="@string/shopping_title"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        style="@style/NutriPlan.ScreenTitle"
+        android:text="@string/shopping_title" />
+
+    <!-- Empty state (shown when the list is empty) -->
     <TextView
         android:id="@+id/tvEmpty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        style="@style/NutriPlan.EmptyState"
         android:text="@string/shopping_empty"
-        android:visibility="gone" />
-    <ListView
-        android:id="@+id/lvShopping"
+        android:visibility="gone"
+        app:drawableTopCompat="@drawable/ic_cart"
+        app:drawableTint="?attr/colorOutline" />
+
+    <com.google.android.material.card.MaterialCardView
+        style="@style/NutriPlan.Card"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1">
+
+        <ListView
+            android:id="@+id/lvShopping"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="@dimen/space_xs" />
+    </com.google.android.material.card.MaterialCardView>
     <Button
         android:id="@+id/btnAddItem"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/btn_add_item" />
+        android:layout_marginTop="@dimen/space_s"
+        android:text="@string/btn_add_item"
+        app:icon="@drawable/ic_add" />
     <Button
         android:id="@+id/btnClearChecked"
+        style="@style/Widget.Material3.Button.TonalButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_s"
         android:text="@string/btn_clear_checked" />
 </LinearLayout>
