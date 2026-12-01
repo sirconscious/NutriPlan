@@ -8,7 +8,7 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
- * Creates the Retrofit object once and gives the OpenFoodFactsApi to the app.
+ * Creates the Retrofit objects once: OpenFoodFactsApi (food) and OpenAiApi (AI assistant).
  *
  * Open Food Facts asks every app to send a custom User-Agent,
  * so we add it to every request with an OkHttp interceptor.
@@ -18,6 +18,7 @@ public class ApiClient {
     private static final String USER_AGENT = "NutriPlan-SchoolProject/1.0 (Android)";
 
     private static OpenFoodFactsApi api;
+    private static OpenAiApi openAiApi;
 
     public static synchronized OpenFoodFactsApi getOpenFoodFactsApi() {
         if (api == null) {
@@ -41,5 +42,25 @@ public class ApiClient {
             api = retrofit.create(OpenFoodFactsApi.class);
         }
         return api;
+    }
+
+    /** Retrofit for OpenAI (AI assistant). Longer timeout: the AI can take a few seconds. */
+    public static synchronized OpenAiApi getOpenAiApi() {
+        if (openAiApi == null) {
+            OkHttpClient client = new OkHttpClient.Builder()
+                    .connectTimeout(20, TimeUnit.SECONDS)
+                    .readTimeout(90, TimeUnit.SECONDS)
+                    .writeTimeout(30, TimeUnit.SECONDS)
+                    .build();
+
+            Retrofit retrofit = new Retrofit.Builder()
+                    .baseUrl(OpenAiApi.BASE_URL)
+                    .client(client)
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .build();
+
+            openAiApi = retrofit.create(OpenAiApi.class);
+        }
+        return openAiApi;
     }
 }
