@@ -6,7 +6,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.Switch;
+import android.widget.CompoundButton;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -20,12 +20,12 @@ import java.util.Locale;
 
 /**
  * Reminders screen: a meal reminder and a water reminder.
- * Each one has a Switch (on/off) and a Button that opens a TimePickerDialog.
+ * Each one has a MaterialSwitch (on/off, used here as a CompoundButton) and a Button that opens a TimePickerDialog.
  */
 public class RemindersActivity extends AppCompatActivity {
 
-    private Switch swMeal;
-    private Switch swWater;
+    private CompoundButton swMeal;
+    private CompoundButton swWater;
     private Button btnMealTime;
     private Button btnWaterTime;
 
@@ -51,7 +51,7 @@ public class RemindersActivity extends AppCompatActivity {
         setupRow(ReminderScheduler.TYPE_WATER, swWater, btnWaterTime);
     }
 
-    private void setupRow(int type, Switch sw, Button timeButton) {
+    private void setupRow(int type, CompoundButton sw, Button timeButton) {
         sw.setChecked(ReminderScheduler.isEnabled(this, type));
         showTime(type, timeButton);
 

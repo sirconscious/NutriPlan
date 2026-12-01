@@ -1,56 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Water log: glasses of water today -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
+    android:background="?android:attr/colorBackground"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="@dimen/screen_padding">
+
     <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:text="@string/water_title"
-        android:textSize="22sp"
-        android:textStyle="bold" />
-    <TextView
-        android:id="@+id/tvWaterCount"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:textSize="40sp"
-        android:textStyle="bold" />
-    <ProgressBar
-        android:id="@+id/pbWater"
-        style="?android:attr/progressBarStyleHorizontal"
+        style="@style/NutriPlan.ScreenTitle"
+        android:text="@string/water_title" />
+
+    <com.google.android.material.card.MaterialCardView
+        style="@style/NutriPlan.Card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp" />
+        app:cardBackgroundColor="@color/water_container"
+        app:strokeWidth="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="@dimen/space_l">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_water"
+                app:tint="@color/water_blue" />
+
+            <TextView
+                android:id="@+id/tvWaterCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:textAppearance="?attr/textAppearanceDisplayMedium"
+                android:textColor="@color/water_blue"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/glasses"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/water_blue" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/pbWater"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                app:indicatorColor="@color/water_blue"
+                app:trackColor="@color/white"
+                app:trackCornerRadius="4dp"
+                app:trackThickness="8dp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="@dimen/space_m"
         android:orientation="horizontal">
+
         <Button
             android:id="@+id/btnWaterMinus"
+            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/btn_water_minus" />
+            android:text="@string/btn_water_minus"
+            app:icon="@drawable/ic_remove" />
+
         <Button
             android:id="@+id/btnWaterPlus"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="@dimen/space_m"
             android:layout_weight="1"
-            android:text="@string/btn_water_plus" />
+            android:backgroundTint="@color/water_blue"
+            android:text="@string/btn_water_plus"
+            app:icon="@drawable/ic_add" />
     </LinearLayout>
+
     <TextView
         android:id="@+id/tvWaterInfo"
+        style="@style/NutriPlan.Hint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="@dimen/space_m"
         android:gravity="center"
         android:text="@string/water_info" />
 </LinearLayout>
