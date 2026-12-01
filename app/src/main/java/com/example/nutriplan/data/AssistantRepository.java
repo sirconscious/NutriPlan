@@ -31,7 +31,7 @@ import retrofit2.Response;
 public class AssistantRepository {
 
     /** Model used for the answers. Change it here if your OpenAI account uses another name. */
-    public static final String MODEL = "gpt-5.6";
+    public static final String MODEL = "gpt-5.6-luna";
 
     private static final int MAX_HISTORY = 10;
     private static final String TAG = "Assistant";
