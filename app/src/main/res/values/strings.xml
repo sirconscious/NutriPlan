@@ -159,4 +159,14 @@
     <string name="notif_meal_text">Do not forget to add your meal to the journal.</string>
     <string name="notif_water_title">Drink some water</string>
     <string name="notif_water_text">A glass of water now? Log it in NutriPlan.</string>
+
+    <!-- AI assistant -->
+    <string name="btn_chat">AI coach</string>
+    <string name="chat_title">NutriPlan AI coach</string>
+    <string name="chat_disclaimer">AI answers can be wrong and are not medical advice.</string>
+    <string name="chat_hint">Ask a nutrition question…</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_typing">AI coach is typing…</string>
+    <string name="chat_welcome">Hi! I am your NutriPlan coach. Ask me anything about food, calories or meal ideas. I know your goal and what you ate today.</string>
+    <string name="chat_no_key">The AI key is missing. Add OPENAI_API_KEY to local.properties, then Sync and run again.</string>
 </resources>

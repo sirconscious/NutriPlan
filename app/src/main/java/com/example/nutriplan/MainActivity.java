@@ -19,6 +19,7 @@ import com.example.nutriplan.data.model.JournalDay;
 import com.example.nutriplan.data.model.UserProfile;
 import com.example.nutriplan.data.model.WaterLog;
 import com.example.nutriplan.ui.auth.LoginActivity;
+import com.example.nutriplan.ui.chat.ChatActivity;
 import com.example.nutriplan.ui.food.FoodSearchActivity;
 import com.example.nutriplan.ui.food.ScanActivity;
 import com.example.nutriplan.ui.journal.JournalActivity;
@@ -81,6 +82,7 @@ public class MainActivity extends AppCompatActivity {
         openOnClick(R.id.btnWater, WaterActivity.class);
         openOnClick(R.id.btnReminders, RemindersActivity.class);
         openOnClick(R.id.btnProfile, ProfileActivity.class);
+        openOnClick(R.id.btnChat, ChatActivity.class);
 
         View tileLogout = findViewById(R.id.btnLogout);
         tileLogout.setOnClickListener(v -> {

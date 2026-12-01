@@ -82,6 +82,10 @@
         <activity
             android:name=".ui.reminders.RemindersActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.chat.ChatActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Reminders: AlarmManager -> notification, and re-plan after a restart -->
         <receiver
