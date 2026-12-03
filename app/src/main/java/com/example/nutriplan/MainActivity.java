@@ -28,6 +28,7 @@ import com.example.nutriplan.ui.plan.ShoppingListActivity;
 import com.example.nutriplan.ui.profile.ProfileActivity;
 import com.example.nutriplan.ui.reminders.RemindersActivity;
 import com.example.nutriplan.ui.stats.StatisticsActivity;
+import com.example.nutriplan.ui.settings.SettingsActivity;
 import com.example.nutriplan.ui.water.WaterActivity;
 import com.example.nutriplan.util.DateUtils;
 import com.google.firebase.auth.FirebaseAuth;
@@ -64,6 +65,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_main);
+        findViewById(R.id.btnSettings).setOnClickListener(v ->
+                startActivity(new Intent(this, SettingsActivity.class)));
         tvHello = findViewById(R.id.tvHello);
         tvTarget = findViewById(R.id.tvTarget);
         tvRemaining = findViewById(R.id.tvRemaining);

@@ -52,6 +52,16 @@
                     android:ellipsize="end"
                     android:maxLines="1" />
             </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnSettings"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Settings"
+                android:padding="12dp"
+                android:src="@drawable/ic_settings"
+                app:tint="?attr/colorPrimary" />
         </LinearLayout>
 
         <!-- Today card: calorie ring + numbers -->
