@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- App theme: Material 3, LIGHT only (no dark mode) -->
-    <style name="Base.Theme.NutriPlan" parent="Theme.Material3.Light.NoActionBar">
+    <!-- DayNight lets the user choose light or dark mode. -->
+    <style name="Base.Theme.NutriPlan" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/green_primary</item>
         <item name="colorOnPrimary">@color/green_on_primary</item>
         <item name="colorPrimaryContainer">@color/green_container</item>
