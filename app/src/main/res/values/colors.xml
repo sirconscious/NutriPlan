@@ -26,6 +26,8 @@
     <color name="on_surface_variant">#5A6357</color>
     <color name="outline">#C3CCC0</color>
     <color name="error">#C62828</color>
+    <color name="delete_card">#FFFFF0F0</color>
+    <color name="delete_icon_background">#FFFFDCDC</color>
 
     <!-- Water -->
     <color name="water_blue">#1E88E5</color>

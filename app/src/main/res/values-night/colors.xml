@@ -5,4 +5,6 @@
     <color name="on_surface">#E3E8E1</color>
     <color name="on_surface_variant">#BBC5B9</color>
     <color name="outline">#727B70</color>
+    <color name="delete_card">#FF382222</color>
+    <color name="delete_icon_background">#FF573333</color>
 </resources>
